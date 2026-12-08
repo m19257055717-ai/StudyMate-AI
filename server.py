@@ -48,6 +48,19 @@ def init_db() -> None:
             )
         """)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_mistakes_subject ON mistakes(subject)")
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS assignment_drafts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                course TEXT NOT NULL DEFAULT '',
+                title TEXT NOT NULL,
+                prompt TEXT NOT NULL DEFAULT '',
+                draft TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_assignment_drafts_course ON assignment_drafts(course)")
 
 
 def _terms(query: str) -> list[str]:
@@ -175,6 +188,71 @@ def save_course_note(course: str, title: str, content: str) -> str:
     path = NOTES_DIR / f"{safe_course}_{safe_title}_{uuid.uuid4().hex[:8]}.md"
     path.write_text(f"# {title}\n\n课程：{course}\n\n{content}\n", encoding="utf-8")
     return f"已保存课程资料：{path.name}。之后可用 search_course_notes 检索。"
+
+@mcp.tool()
+def save_assignment_draft(
+    title: str,
+    draft: str,
+    course: str = "",
+    prompt: str = "",
+    notes: str = "",
+) -> str:
+    """Save a ChatGPT-written assignment draft for the learner to review and edit."""
+    title, draft = title.strip(), draft.strip()
+    if not title or not draft:
+        return "作业标题和正文不能为空。"
+    if len(draft) > 60000 or len(prompt) > 30000 or len(notes) > 10000:
+        return "内容过长：正文最多 60000 字符，要求最多 30000 字符，备注最多 10000 字符。"
+    with db() as conn:
+        cur = conn.execute(
+            "INSERT INTO assignment_drafts(course, title, prompt, draft, notes) VALUES (?, ?, ?, ?, ?)",
+            (course.strip(), title, prompt.strip(), draft, notes.strip()),
+        )
+        draft_id = cur.lastrowid
+    return f"已保存作业草稿，编号：{draft_id}。请在提交前自行核对课程要求和事实准确性。"
+
+
+@mcp.tool()
+def list_assignment_drafts(course: str = "", limit: int = 20) -> str:
+    """List saved assignment drafts without returning their full contents."""
+    limit = max(1, min(int(limit), 100))
+    with db() as conn:
+        if course.strip():
+            rows = conn.execute(
+                "SELECT id, course, title, created_at, updated_at FROM assignment_drafts "
+                "WHERE course LIKE ? ORDER BY id DESC LIMIT ?",
+                (f"%{course.strip()}%", limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT id, course, title, created_at, updated_at FROM assignment_drafts "
+                "ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+    if not rows:
+        return "目前没有保存的作业草稿。"
+    return json.dumps([dict(row) for row in rows], ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def get_assignment_draft(draft_id: int) -> str:
+    """Retrieve the full text and original prompt of one saved assignment draft."""
+    with db() as conn:
+        row = conn.execute(
+            "SELECT id, course, title, prompt, draft, notes, created_at, updated_at "
+            "FROM assignment_drafts WHERE id = ?", (int(draft_id),)
+        ).fetchone()
+    if not row:
+        return "没有找到这个编号的作业草稿。"
+    return json.dumps(dict(row), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def delete_assignment_draft(draft_id: int) -> str:
+    """Delete one saved assignment draft by its numeric ID."""
+    with db() as conn:
+        cur = conn.execute("DELETE FROM assignment_drafts WHERE id = ?", (int(draft_id),))
+    return "已删除作业草稿。" if cur.rowcount else "没有找到这个编号的作业草稿。"
+
 
 def run_http() -> None:
     """Run the MCP Streamable HTTP endpoint with mandatory bearer-token auth."""
