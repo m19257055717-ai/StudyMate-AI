@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">StudyMate 学习助手</string>
     <string name="accessibility_service_name">StudyMate 页面文字读取</string>
-    <string name="accessibility_service_description">仅在你主动点击读取时，读取当前前台页面可访问的文字，方便整理题目并发送给 ChatGPT。</string>
+    <string name="accessibility_service_description">仅缓存学习通前台页面可访问的文字到本机内存，方便你切回本应用查看并分享。</string>
 </resources>
