@@ -236,12 +236,3 @@ if __name__ == "__main__":
         mcp.run(transport="stdio")
     else:
         raise SystemExit("STUDYMATE_TRANSPORT 只能是 stdio 或 streamable-http")
-
-
-from chaoxing_parser import parse_chaoxing_page_text
-
-
-@mcp.tool()
-def parse_chaoxing_page(page_text: str) -> str:
-    """Parse text the learner copied from a Chaoxing course or question page. Read-only; no login or submission."""
-    return parse_chaoxing_page_text(page_text)
