@@ -219,6 +219,14 @@ def run_http() -> None:
     uvicorn.run(app, host=HOST, port=PORT, log_level="info")
 
 
+from chaoxing_parser import parse_chaoxing_page_text
+
+@mcp.tool()
+def parse_chaoxing_page(page_text: str) -> str:
+    """Parse learner-supplied text from a Chaoxing page. Read-only."""
+    return parse_chaoxing_page_text(page_text)
+
+
 init_db()
 
 if __name__ == "__main__":
