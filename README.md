@@ -40,9 +40,11 @@ Render Blueprint 可参考仓库中的 `render.yaml`。免费 Web Service 不提
 
 ChatGPT 自定义 MCP 连接需要从网页端配置，且受套餐与工作区权限限制。当前官方说明列出的完整自定义 MCP 支持面向 Business、Enterprise 和 Edu；Pro 目前仅支持 read/fetch 权限。移动端不能添加自定义 MCP 服务器。**Free 账号不能按此项目 README 所述直接把这个自建 MCP 接入 ChatGPT。** 这不是代码能绕过的限制。
 
-## 学习通与 Android
+## Android 辅助端（首版骨架）
 
-当前仓库还没有 Android APK、无障碍服务、屏幕 OCR 或学习通 UI 自动化。因此目前不能读取学习通实时页面，也不能替你点击课程、作业或签到。后续 Android 辅助端需要用户本人在设备上授权；签到和提交等关键动作必须由用户确认，不伪造定位、不绕过验证码或考勤校验。
+仓库已加入 Android 原生辅助端源码：用户主动开启无障碍权限后，服务只缓存包名为 `com.chaoxing.mobile` 的前台页面可访问文字，缓存仅在设备内存中，不上传服务器；用户切回 StudyMate 后可查看、复制或分享给 ChatGPT。该方式不能识别图片里的文字，也不能保证读取所有特殊控件。当前版本没有自动点击、自动提交或自动签到功能。
+
+Android APK 通过 GitHub Actions 的 `Android APK` 工作流构建；只有构建成功并生成 artifact 后，才能下载并安装测试。该源码尚未经过真机验证。
 
 ## 隐私与安全
 
