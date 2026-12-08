@@ -11,6 +11,9 @@
 - `search_mistakes`：搜索错题。
 - `delete_mistake`：按编号删除错题。
 - `parse_chaoxing_page`：解析用户从学习通复制的课程/题目文字，提取题干和选项；只读，不登录、不提交、不签到。
+- `save_assignment_draft`：保存 ChatGPT 生成的作业初稿、课程名、原始要求和备注。
+- `list_assignment_drafts` / `get_assignment_draft`：列出草稿并读取指定草稿全文。
+- `delete_assignment_draft`：删除指定草稿。
 
 题目截图和题目文字可以直接发给 ChatGPT 当前对话，由当前模型识别、分析和讲解。此服务不调用 OpenAI API，也不会把 ChatGPT 登录态或会话当作 API 使用。
 
