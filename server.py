@@ -157,6 +157,26 @@ def delete_mistake(mistake_id: int) -> str:
     return "已删除该错题。" if cur.rowcount else "没有找到这个编号的错题。"
 
 
+
+@mcp.tool()
+def save_course_note(course: str, title: str, content: str) -> str:
+    """Save a course note as a UTF-8 Markdown file for later searching."""
+    course = course.strip()
+    title = title.strip()
+    content = content.strip()
+    if not course or not title or not content:
+        return "课程名称、标题和内容都不能为空。"
+    if len(content) > 50000:
+        return "资料内容过长（最多 50000 字符），请拆分后保存。"
+    NOTES_DIR.mkdir(parents=True, exist_ok=True)
+    safe_course = re.sub(r"[^A-Za-z0-9_\\-\\u4e00-\\u9fff]+", "_", course).strip("_")[:40] or "课程"
+    safe_title = re.sub(r"[^A-Za-z0-9_\\-\\u4e00-\\u9fff]+", "_", title).strip("_")[:60] or "笔记"
+    import uuid
+    path = NOTES_DIR / f"{safe_course}_{safe_title}_{uuid.uuid4().hex[:8]}.md"
+    path.write_text(f"# {title}\\n\\n课程：{course}\\n\\n{content}\\n", encoding="utf-8")
+    return f"已保存课程资料：{path.name}。之后可用 search_course_notes 检索。"
+
+
 def run_http() -> None:
     """Run the MCP Streamable HTTP endpoint with mandatory bearer-token auth."""
     if not ACCESS_TOKEN:
