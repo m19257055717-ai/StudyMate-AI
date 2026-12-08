@@ -13,9 +13,17 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import androidx.core.content.getSystemService
 
 class MainActivity : ComponentActivity() {
+    private val imagePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) recognizeScreenshot(uri)
+    }
+
     private lateinit var status: TextView
     private lateinit var pageText: TextView
 
@@ -53,7 +61,7 @@ class MainActivity : ComponentActivity() {
         root.addView(actionButton("开启页面读取权限") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
-        root.addView(actionButton("读取最近的学习通页面") {
+        root.addView(actionButton("从相册选择题目截图并识别") {\n            imagePicker.launch("image/*")\n        })\n        root.addView(actionButton("读取最近的学习通页面") {
             val text = StudyMateAccessibilityService.instance?.getLatestCapturedText().orEmpty()
             pageText.text = if (text.isBlank()) {
                 "没有捕获到学习通页面文字。请先打开学习通进入课程/题目页面，再切回本应用。图片中的文字目前还不能识别。"
@@ -92,6 +100,29 @@ class MainActivity : ComponentActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
         setContentView(root)
+    }
+
+    private fun recognizeScreenshot(uri: android.net.Uri) {
+        status.text = "正在本机识别截图文字……"
+        try {
+            val image = InputImage.fromFilePath(this, uri)
+            val recognizer = TextRecognition.getClient(
+                ChineseTextRecognizerOptions.Builder().build()
+            )
+            recognizer.process(image)
+                .addOnSuccessListener { result ->
+                    pageText.text = result.text.ifBlank { "没有识别到文字，请尝试更清晰的截图。" }
+                    status.text = "截图已在本机完成中文 OCR，没有上传图片。"
+                }
+                .addOnFailureListener { error ->
+                    status.text = "识别失败：${error.localizedMessage ?: "未知错误"}"
+                }
+                .addOnCompleteListener {
+                    recognizer.close()
+                }
+        } catch (error: Exception) {
+            status.text = "无法读取图片：${error.localizedMessage ?: "未知错误"}"
+        }
     }
 
     private fun actionButton(label: String, action: () -> Unit) =
