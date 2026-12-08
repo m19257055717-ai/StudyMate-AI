@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
         root.addView(actionButton("读取最近的学习通页面") {
             val text = StudyMateAccessibilityService.instance?.getLatestCapturedText().orEmpty()
             pageText.text = if (text.isBlank()) {
-                "没有捕获到学习通页面文字。请先打开学习通进入课程/题目页面，再切回本应用。图片中的文字目前还不能识别。"
+                "没有捕获到学习通页面文字。请先打开学习通进入课程/题目页面，再切回本应用；如果页面是图片，请使用上方的截图 OCR。"
             } else text
         })
         root.addView(actionButton("复制文字") {
