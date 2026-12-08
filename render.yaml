@@ -1,0 +1,19 @@
+# Render Blueprint
+# Set STUDYMATE_ACCESS_TOKEN as a secret in the Render dashboard.
+# For persistent SQLite data, attach a persistent disk mounted at /data.
+# Render's free web services do not provide persistent disks.
+services:
+  - type: web
+    name: studymate-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: STUDYMATE_TRANSPORT
+        value: streamable-http
+      - key: STUDYMATE_DATA_DIR
+        value: /data
+      - key: STUDYMATE_NOTES_DIR
+        value: /app/course_notes
+      - key: STUDYMATE_ACCESS_TOKEN
+        generateValue: true
