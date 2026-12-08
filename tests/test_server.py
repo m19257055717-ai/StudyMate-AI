@@ -31,6 +31,28 @@ class StudyMateTests(unittest.TestCase):
             results = server.search_course_notes("一般现在时")
             self.assertIn("主语", results)
 
+    def test_assignment_draft_lifecycle(self):
+        saved = server.save_assignment_draft(
+            title="人工智能课程小论文",
+            draft="这是作业初稿。",
+            course="人工智能",
+            prompt="结合课程内容谈谈人工智能应用。",
+            notes="补充课堂案例并核对引用。",
+        )
+        self.assertIn("已保存作业草稿", saved)
+        draft_id = int(saved.rsplit("：", 1)[1].split("。", 1)[0])
+        listed = server.list_assignment_drafts("人工智能")
+        self.assertIn("人工智能课程小论文", listed)
+        full = server.get_assignment_draft(draft_id)
+        self.assertIn("这是作业初稿", full)
+        self.assertIn("结合课程内容", full)
+        self.assertIn("已删除", server.delete_assignment_draft(draft_id))
+        self.assertIn("没有保存的作业草稿", server.list_assignment_drafts("人工智能"))
+
+    def test_assignment_draft_validation(self):
+        self.assertIn("不能为空", server.save_assignment_draft("标题", " "))
+        self.assertIn("内容过长", server.save_assignment_draft("标题", "x" * 60001))
+
     def test_empty_inputs(self):
         self.assertIn("不能为空", server.save_mistake(" ", "答案"))
 
