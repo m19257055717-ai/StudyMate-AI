@@ -53,8 +53,8 @@ class MainActivity : ComponentActivity() {
         root.addView(actionButton("开启页面读取权限") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
-        root.addView(actionButton("读取当前页面文字") {
-            val text = StudyMateAccessibilityService.instance?.readCurrentPageText().orEmpty()
+        root.addView(actionButton("读取最近的学习通页面") {
+            val text = StudyMateAccessibilityService.instance?.getLatestCapturedText().orEmpty()
             pageText.text = if (text.isBlank()) {
                 "没有捕获到学习通页面文字。请先打开学习通进入课程/题目页面，再切回本应用。图片中的文字目前还不能识别。"
             } else text
