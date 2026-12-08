@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         root.addView(actionButton("读取当前页面文字") {
             val text = StudyMateAccessibilityService.instance?.readCurrentPageText().orEmpty()
             pageText.text = if (text.isBlank()) {
-                "没有读取到可访问文字。部分页面使用图片或特殊控件时，可能无法直接读取。"
+                "没有捕获到学习通页面文字。请先打开学习通进入课程/题目页面，再切回本应用。图片中的文字目前还不能识别。"
             } else text
         })
         root.addView(actionButton("复制文字") {
@@ -104,9 +104,9 @@ class MainActivity : ComponentActivity() {
 
     private fun updateStatus() {
         status.text = if (StudyMateAccessibilityService.instance != null) {
-            "页面读取权限已连接。只有点击“读取当前页面文字”时才读取。"
+            "页面读取权限已连接。仅缓存学习通可访问文字，内容留在本机内存中。"
         } else {
-            "尚未启用页面读取权限。启用后返回此应用即可使用。"
+            "尚未启用页面读取权限。启用后打开学习通，再切回本应用读取最近页面。"
         }
     }
 }
