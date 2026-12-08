@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 TEMP = tempfile.TemporaryDirectory()
@@ -23,10 +24,12 @@ class StudyMateTests(unittest.TestCase):
         self.assertIn("没有错题", server.list_mistakes("生物"))
 
     def test_save_course_note(self):
-        saved = server.save_course_note("英语", "一般现在时", "主语 + be 动词 + 表语")
-        self.assertIn("已保存课程资料", saved)
-        results = server.search_course_notes("一般现在时")
-        self.assertIn("主语", results)
+        notes_dir = Path(TEMP.name) / "notes"
+        with patch.object(server, "NOTES_DIR", notes_dir):
+            saved = server.save_course_note("英语", "一般现在时", "主语 + be 动词 + 表语")
+            self.assertIn("已保存课程资料", saved)
+            results = server.search_course_notes("一般现在时")
+            self.assertIn("主语", results)
 
     def test_empty_inputs(self):
         self.assertIn("不能为空", server.save_mistake(" ", "答案"))
