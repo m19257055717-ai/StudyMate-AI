@@ -26,7 +26,7 @@ HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", os.environ.get("STUDYMATE_PORT", "8000")))
 ACCESS_TOKEN = os.environ.get("STUDYMATE_ACCESS_TOKEN", "").strip()
 
-mcp = FastMCP("StudyMate AI", streamable_http_path="/mcp")
+mcp = FastMCP("StudyMate AI", host=HOST, streamable_http_path="/mcp")
 
 
 def db() -> sqlite3.Connection:
